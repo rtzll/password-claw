@@ -4,6 +4,8 @@
   "private": true,
   "version": "1.0.0",
   "license": "MIT",
+  "homepage": "https://password-claw.christianrotzoll.com/",
+  "repository": "github:rtzll/password-claw",
   "packageManager": "bun@1.5.0",
   "type": "module",
   "scripts": {
