@@ -1,0 +1,30 @@
+{
+  "name": "password-claw",
+  "description": "Win your password one letter at a time from an arcade claw machine.",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "packageManager": "bun@1.5.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5197",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "tear test test/password.tear.ts --runs 40 & tear test test/calm.tear.ts --runs 40; a=$?; wait $! && exit $a",
+    "odds": "node tools/odds.mjs 4",
+    "deploy": "cf deploy dist"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@fontsource-variable/archivo": "^6.0.0",
+    "n8ao": "^2.1.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@anomaly/tear": "0.4.0",
+    "@fontsource/archivo-black": "^6.0.0",
+    "happy-dom": "21.0.4",
+    "vite": "8.3.8",
+    "cf": "1.2.0"
+  }
+}

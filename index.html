@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<title>Password Claw</title>
+<meta name="description" content="A sign-up form where you win your password one letter at a time from a claw machine.">
+<link rel="canonical" href="https://password-claw.christianrotzoll.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Password Claw">
+<meta property="og:url" content="https://password-claw.christianrotzoll.com/">
+<meta property="og:title" content="Password Claw">
+<meta property="og:description" content="Win your password one letter at a time.">
+<meta property="og:image" content="https://password-claw.christianrotzoll.com/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A steel claw lifts a wooden letter S. The password field beside it already reads P A S.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Password Claw">
+<meta name="twitter:description" content="Win your password one letter at a time.">
+<meta name="twitter:image" content="https://password-claw.christianrotzoll.com/og.jpg">
+<meta name="twitter:image:alt" content="A steel claw lifts a wooden letter S. The password field beside it already reads P A S.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234d0d0a'/><path d='M16 5v7m0 0c-6 1-8 6-5 13m5-13c6 1 8 6 5 13m-5-13v11' stroke='%23e9d6ac' stroke-width='2.6' fill='none' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="/src/style.css">
+<link rel="preload" as="image" href="/still.webp">
+</head>
+<body>
+<div id="wait" aria-hidden="true" hidden><img src="/still.webp" alt="" width="900" height="1000"></div>
+<canvas id="view" tabindex="0" role="application" aria-label="Claw machine full of wooden letters. Arrow keys move the claw, Space drops it." aria-describedby="how"></canvas>
+<main>
+  <form id="form" novalidate autocomplete="off">
+    <span class="chain" aria-hidden="true"></span><span class="chain" aria-hidden="true"></span>
+    <h1 id="title">Create your account</h1>
+    <label for="email">Email</label>
+    <input id="email" type="email" value="you@example.com" autocomplete="off" spellcheck="false">
+    <label for="password" id="label">Password</label>
+    <div id="tools">
+      <button type="button" id="back" aria-label="Put the last character back in the machine" disabled>Put back</button>
+      <button type="button" id="show" aria-label="Show password" aria-pressed="false">Show</button>
+    </div>
+    <input id="password" type="text" readonly aria-describedby="hint" placeholder="Win your first character" autocomplete="off" spellcheck="false">
+    <div id="tray" aria-hidden="true"></div>
+    <p id="hint" role="status" aria-live="polite"></p>
+    <ul id="rules">
+      <li data-rule="length"><i class="lit"></i><span class="long">At least </span>8 characters</li>
+      <li data-rule="number"><i class="lit"></i>One number</li>
+      <li data-rule="symbol"><i class="lit"></i>One symbol</li>
+    </ul>
+    <button id="submit" type="submit" disabled><i class="lit"></i><span>Continue</span></button>
+  </form>
+</main>
+<div id="stage" aria-hidden="true"></div>
+<p id="how"><span class="keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move</span><span class="keys"><kbd>Space</kbd> drop</span><span class="touch">Drag to move. Tap the red button to drop.</span></p>
+<button id="sound" type="button" aria-pressed="false" aria-label="Sound">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="wave" d="M15.500 9a4.200 4.200 0 0 1 0 6m2.700-8.700a8 8 0 0 1 0 11.400"/><path class="mute" d="M16 9.500l5 5m0-5l-5 5"/></svg>
+</button>
+<script type="module" src="/src/boot.js"></script>
+</body>
+</html>

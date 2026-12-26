@@ -1,0 +1,22 @@
+Password Claw
+https://password-claw.christianrotzoll.com/
+Copyright (c) 2026 Christian Rotzoll. MIT License.
+
+This site includes:
+
+three.js 0.188.0, MIT License, Copyright (c) 2010-2026 three.js authors
+https://github.com/mrdoob/three.js
+
+Rapier 0.21.0, Apache License 2.0, Dimforge
+https://github.com/dimforge/rapier.js
+https://www.apache.org/licenses/LICENSE-2.0
+
+N8AO 2.1.2, CC0 1.0
+https://github.com/N8python/n8ao
+
+Archivo and Archivo Black, SIL Open Font License 1.1
+Copyright The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+The wooden letters are cut from the outlines of Archivo Black.
+https://openfontlicense.org/
+
+The trailer also uses CC0 orchestral samples.
