@@ -39,6 +39,10 @@ The claw hangs from a simulated cable and its three fingers are hinged motors, s
 
 [How it's built](docs/how-it-works.md) covers the physics, the artwork and how to rebuild it. **It gives away the ending**, so sign up first.
 
+## Deploy
+
+[Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) watches `main`. On each push it runs `bun run test && bun run build`, then `bun run deploy` publishes `dist/` to [password-claw.christianrotzoll.com](https://password-claw.christianrotzoll.com/). GitHub Actions runs the same checks.
+
 ## Limits
 
 - The download is about 7 MB.
