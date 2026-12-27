@@ -1,6 +1,6 @@
 // Switch the machine off, empty it, take its picture and note where the bulbs are.
 const { scene, camera, renderer, composer, shoot, sim, key, bloom, THREE, aim } = window.claw
-const { framing } = await import('/src/framing.js')
+const { framing } = await import('../src/framing.ts')
 const f = framing(innerWidth, innerHeight, { right: 0, top: innerHeight })
 // Room around the machine for the soft edges, and a claw that has opened and stopped swinging.
 f.scale *= Math.hypot(f.distance, 5.1) / Math.hypot(f.distance * 1.13, 5.1)
@@ -15,17 +15,19 @@ key.intensity = 0
 scene.traverse((o) => { if (o.renderOrder === -1) o.visible = false })
 renderer.toneMappingExposure = 0.55
 sim.toys.forEach((t) => (t.state = 'out'))
-window.claw.place()
+window.claw.place(true)
 scene.traverse((o) => {
-  if (o.isMesh && o.material.name !== undefined && o.material.type === 'MeshBasicMaterial' && !o.material.map) o.material.color.setRGB(0.10, 0.055, 0.025)
-  if (o.isMesh && o.material.uniforms?.uOn) o.material.uniforms.uOn.value = 0.10
+  if (!(o instanceof THREE.Mesh)) return
+  const m: unknown = o.material
+  if (m instanceof THREE.MeshBasicMaterial && !m.map) m.color.setRGB(0.10, 0.055, 0.025)
+  if (m instanceof THREE.ShaderMaterial && m.uniforms.uOn) m.uniforms.uOn.value = 0.10
 })
 window.claw.dim(0.10)
 shoot(0)
 const bulbs = window.claw.bulbs.map((p) => { const v = new THREE.Vector3(...p).project(camera); return [(v.x + 1) / 2 * 900, (1 - v.y) / 2 * 1000].map((n) => +n.toFixed(1)) })
 const c = document.createElement('canvas')
 c.width = 1350; c.height = 1500
-const g = c.getContext('2d')
+const g = c.getContext('2d')!
 g.drawImage(renderer.domElement, 0, 0, 1350, 1500)
 // Soft sides, so the picture melts into the dark.
 g.globalCompositeOperation = 'destination-in'

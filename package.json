@@ -12,6 +12,7 @@
     "dev": "vite --host 127.0.0.1 --port 5197",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
     "test": "tear test test/password.tear.ts --runs 40 & tear test test/calm.tear.ts --runs 40; a=$?; wait $! && exit $a",
     "odds": "node tools/odds.mjs 4",
     "deploy": "cf deploy dist"
@@ -25,8 +26,15 @@
   "devDependencies": {
     "@anomaly/tear": "0.4.0",
     "@fontsource/archivo-black": "^6.0.0",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "0.188.0",
+    "cf": "1.2.0",
     "happy-dom": "21.0.4",
-    "vite": "8.3.8",
-    "cf": "1.2.0"
+    "meshoptimizer": "^1.3.0",
+    "typescript": "^7.1.2",
+    "vite": "8.3.8"
   }
 }

@@ -1,18 +1,20 @@
 // The golden ticket: stamped foil, printed on the spot with how many tries it took.
 import * as THREE from 'three'
 const W = 2048, H = 960
+export interface Facts { tries: number; number: string }
+export type Spaced = (g: CanvasRenderingContext2D, s: string, x: number, y: number, gap: number) => void
 
-export function createTicket({ noise, camera, spaced }) {
-  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: false })
+export function createTicket({ noise, camera, spaced }: { noise: THREE.Texture; camera: THREE.Camera; spaced: Spaced }) {
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: false })!
   c.width = W; c.height = H
   // Red: how high the foil stands. Green: ink. Blue: the paper's outline.
   const map = new THREE.CanvasTexture(c)
   map.anisotropy = 8
-  function draw({ tries, number }) {
+  function draw({ tries, number }: Facts) {
     g.globalCompositeOperation = 'source-over'
     g.fillStyle = '#000'
     g.fillRect(0, 0, W, H)
-    const add = (colour, fn) => { g.globalCompositeOperation = 'lighter'; g.fillStyle = g.strokeStyle = colour; fn() }
+    const add = (colour: string, fn: () => void) => { g.globalCompositeOperation = 'lighter'; g.fillStyle = g.strokeStyle = colour; fn() }
     // Outline with a bite out of each corner and a row of perforations at the torn ends.
     add('#00f', () => {
       g.beginPath()
@@ -21,11 +23,11 @@ export function createTicket({ noise, camera, spaced }) {
       g.lineTo(m + r, H - m); g.arc(m, H - m, r, 0, -Math.PI / 2, true); g.lineTo(m, m + r); g.arc(m, m, r, Math.PI / 2, 0, true)
       g.fill()
     })
-    const frame = (d, w) => { g.lineWidth = w; const r = 74 + d - 26; g.beginPath(); g.moveTo(d + r, d); g.lineTo(W - d - r, d); g.arc(W - d, d, r, Math.PI, Math.PI / 2, true); g.lineTo(W - d, H - d - r); g.arc(W - d, H - d, r, -Math.PI / 2, Math.PI, true); g.lineTo(d + r, H - d); g.arc(d, H - d, r, 0, -Math.PI / 2, true); g.lineTo(d, d + r); g.arc(d, d, r, Math.PI / 2, 0, true); g.stroke() }
+    const frame = (d: number, w: number) => { g.lineWidth = w; const r = 74 + d - 26; g.beginPath(); g.moveTo(d + r, d); g.lineTo(W - d - r, d); g.arc(W - d, d, r, Math.PI, Math.PI / 2, true); g.lineTo(W - d, H - d - r); g.arc(W - d, H - d, r, -Math.PI / 2, Math.PI, true); g.lineTo(d + r, H - d); g.arc(d, H - d, r, 0, -Math.PI / 2, true); g.lineTo(d, d + r); g.arc(d, d, r, Math.PI / 2, 0, true); g.stroke() }
     add('#900', () => frame(68, 12))
     add('#0f0', () => frame(92, 5))
     g.textBaseline = 'alphabetic'
-    const line = (s, y, size, gap) => { g.font = `${size}px "Archivo Black"`; spaced(g, s, W / 2, y, gap) }
+    const line = (s: string, y: number, size: number, gap: number) => { g.font = `${size}px "Archivo Black"`; spaced(g, s, W / 2, y, gap) }
     add('#0f0', () => {
       line('ADMIT ONE ACCOUNT', 236, 74, 20)
       line(tries < 2 ? 'WON IN ONE TRY' : `WON IN ${tries} TRIES`, 712, 78, 14)
@@ -103,7 +105,7 @@ export function createTicket({ noise, camera, spaced }) {
   mesh.visible = false
   const slot = new THREE.Vector3(), near = new THREE.Vector3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), e = new THREE.Euler()
   // out: how much has been fed. free: how far it has come towards the player. t: time since it settled.
-  function place(out, free, t) {
+  function place(out: number, free: number, t: number) {
     // Whatever part of the curl is at the slot stays at the slot, so the paper never cuts through the window's rail.
     const at = high / 2 - out * high, bend = mix(0.10, 0.28, out)
     slot.set(0, -0.72 - at, 4 + at * 0.05 - (at * at * bend) / 2)
@@ -119,7 +121,7 @@ export function createTicket({ noise, camera, spaced }) {
     mesh.quaternion.slerpQuaternions(q0, q1, k)
     mat.uniforms.uBend.value = mix(bend, 0.07, k)
   }
-  const mix = (a, b, t) => a + (b - a) * t
+  const mix = (a: number, b: number, t: number) => a + (b - a) * t
   draw({ tries: 1, number: '000000' })
   return { mesh, place, map, print: draw, mat }
 }

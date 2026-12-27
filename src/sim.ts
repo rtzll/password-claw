@@ -1,13 +1,14 @@
 // The machine without its looks. Runs in the browser and, headless, in tools/odds.mjs.
 // One unit is 10 cm. Y is up, +Z faces the player.
+import type Rapier from '@dimforge/rapier3d-compat'
 import { ShapeUtils, Vector2 } from 'three'
-import font from './glyphs.json' with { type: 'json' }
+import font, { type Point } from './font.ts'
 
 export const ROOM = { x: 4, z: 3.2, top: 7.6 }
 export const CHUTE = { x1: -1.62, z0: 0.82, wall: 2.25, t: 0.09 } // opening runs to the left and front glass
 export const HOME = { x: -2.82, z: 1.98 }
 export const REACH = { x: 2.85, z: 2.05 }
-export const CLAW = {
+export const CLAW: { rest: number; hinge: number; drop: number; path: [number, number][]; width: number[]; thick: number; open: number; angles: number[] } = {
   rest: 6.35, // height of the hub at the top of its travel
   hinge: 0.44,
   drop: 0.24, // hinge below the hub centre
@@ -21,31 +22,33 @@ export const DEPTH = font.depth
 export const STEP = 1 / 120
 
 const G = { wall: 1, toy: 2, claw: 4, hub: 8 }
-const mask = (own, hits) => (own << 16) | hits
-const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+const mask = (own: number, hits: number) => (own << 16) | hits
+const cross = (a: Point, b: Point, c: Point) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 
 // Greedily merge the triangulated outline into convex pieces.
-const cache = new Map()
-export function pieces(ch) {
-  if (cache.has(ch)) return cache.get(ch)
+const cache = new Map<string, Point[][]>()
+const vec = (p: Point) => new Vector2(p[0], p[1])
+export function pieces(ch: string): Point[][] {
+  const known = cache.get(ch)
+  if (known) return known
   const g = font.glyphs[ch]
-  const area = (c) => Math.abs(ShapeUtils.area(c.map((p) => new Vector2(...p))))
-  const solids = g.coarse.filter((_, i) => g.solid[i]).map((c) => ({ c, holes: [] }))
+  const area = (c: Point[]) => Math.abs(ShapeUtils.area(c.map(vec)))
+  const solids = g.coarse.filter((_, i) => g.solid[i]).map((c): { c: Point[]; holes: Point[][] } => ({ c, holes: [] }))
   g.coarse.forEach((c, i) => {
     if (!g.solid[i]) solids.sort((a, b) => area(b.c) - area(a.c))[0].holes.push(c)
   })
-  const polys = []
+  const polys: Point[][] = []
   for (const { c, holes } of solids) {
     const v = [...c, ...holes.flat()]
-    const tri = ShapeUtils.triangulateShape(c.map((p) => new Vector2(...p)), holes.map((h) => h.map((p) => new Vector2(...p))))
+    const tri = ShapeUtils.triangulateShape(c.map(vec), holes.map((h) => h.map(vec)))
     for (const t of tri) polys.push(cross(v[t[0]], v[t[1]], v[t[2]]) > 0 ? t.map((i) => v[i]) : [t[2], t[1], t[0]].map((i) => v[i]))
   }
-  const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-5
-  const join = (p, q) => {
+  const same = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-5
+  const join = (p: Point[], q: Point[]): Point[] | undefined => {
     for (let i = 0; i < p.length; i++)
       for (let j = 0; j < q.length; j++) {
         if (!same(p[i], q[(j + 1) % q.length]) || !same(p[(i + 1) % p.length], q[j])) continue
-        const out = []
+        const out: Point[] = []
         for (let k = 1; k <= p.length; k++) out.push(p[(i + k) % p.length])
         for (let k = 2; k < q.length; k++) out.push(q[(j + k) % q.length])
         // A little concavity is invisible and saves a lot of colliders.
@@ -77,7 +80,7 @@ export function pieces(ch) {
   return polys
 }
 
-export function random(seed) {
+export function random(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
@@ -87,7 +90,7 @@ export function random(seed) {
 }
 
 export const STOCK = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' + 'AEIOSRTNLE' + '0123456789' + '2470' + '!?&@#$*+' + '!'
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
 export const TUNE = {
   squeeze: 260, // finger torque while closing
@@ -97,15 +100,48 @@ export const TUNE = {
   tip: 1.3,
 }
 
-export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} } = {}) {
+type Vec = { x: number; y: number; z: number }
+type Quat = Vec & { w: number }
+export type Phase = 'ready' | 'drop' | 'close' | 'lift' | 'carry' | 'settle' | 'release' | 'return'
+export interface Toy {
+  ch: string
+  body: Rapier.RigidBody
+  id: number
+  state: 'pile' | 'chute' | 'out'
+  t: number
+  lifted?: boolean
+  slick?: boolean
+  calm?: boolean
+  due?: number // until when the chute counts it for the claw
+  home?: number // until when it is on its way back
+}
+export type SimEvent =
+  | { type: Phase | 'bump' | 'slip' }
+  | { type: 'knock'; force: number }
+  | { type: 'prize' | 'gone'; toy: Toy }
+  | { type: 'won' | 'lost'; took: number }
+export interface Claw {
+  x: number; z: number; vx: number; vz: number
+  cable: number; speed: number; phase: Phase; t: number; target: number; misses: number; tension: number; grip: number
+  wins: number
+  took: number
+}
+/** A letter jumping back in from outside the glass. */
+export interface Throw { at: Vec; vx: number; vy: number }
+export type Pile = (string | number)[][]
+export interface SimOptions { seed?: number; stock?: string; pile?: Pile | null; tune?: Partial<typeof TUNE> }
+export type Sim = ReturnType<typeof createSim>
+const AXES = ['x', 'z'] as const
+
+export function createSim(R: typeof Rapier, { seed = 1, stock = STOCK, pile = null, tune = {} }: SimOptions = {}) {
   const T = { ...TUNE, ...tune }
   const rnd = random(seed)
   const world = new R.World({ x: 0, y: -85, z: 0 })
   world.timestep = STEP
   world.numSolverIterations = 6
-  const events = []
+  const events: SimEvent[] = []
   const fixed = world.createRigidBody(R.RigidBodyDesc.fixed())
-  const slab = (x0, x1, y0, y1, z0, z1, f = 0.4) =>
+  const slab = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, f = 0.4) =>
     world.createCollider(
       R.ColliderDesc.cuboid((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2)
         .setTranslation((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
@@ -123,8 +159,8 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
   slab(c.x1, c.x1 + c.t, -4, c.wall, c.z0, z, 0.05)
   slab(-x, c.x1 + c.t, -4, c.wall, c.z0 - c.t, c.z0, 0.05)
 
-  const toys = []
-  function addToy(ch, p, q) {
+  const toys: Toy[] = []
+  function addToy(ch: string, p: Vec, q: Quat) {
     const body = world.createRigidBody(
       R.RigidBodyDesc.dynamic().setTranslation(p.x, p.y, p.z).setRotation(q).setLinearDamping(0.05).setAngularDamping(0.35).setCcdEnabled(true),
     )
@@ -137,7 +173,7 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
         body,
       )
     }
-    const toy = { ch, body, id: toys.length, state: 'pile', t: 0 }
+    const toy: Toy = { ch, body, id: toys.length, state: 'pile', t: 0 }
     toys.push(toy)
     return toy
   }
@@ -147,7 +183,7 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
     const s = Math.sqrt(1 - a), t = Math.sqrt(a)
     return { x: s * Math.sin(b), y: s * Math.cos(b), z: t * Math.sin(d), w: t * Math.cos(d) }
   }
-  const inChute = (p) => p.x < c.x1 + 0.05 && p.z > c.z0 - 0.05
+  const inChute = (p: Vec) => p.x < c.x1 + 0.05 && p.z > c.z0 - 0.05
   function spot() {
     for (;;) {
       const p = { x: (rnd() * 2 - 1) * (x - 1), z: (rnd() * 2 - 1) * (z - 1) }
@@ -156,8 +192,8 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
   }
 
   // The hub hangs from a cable: it is a real pendulum, held up only by tension.
-  const claw = {
-    x: 1.1, z: -0.2, vx: 0, vz: 0, cable: 0, speed: 0, phase: 'ready', t: 0, target: 0, misses: 0, tension: 0, grip: 0,
+  const claw: Claw = {
+    x: 1.1, z: -0.2, vx: 0, vz: 0, cable: 0, speed: 0, phase: 'ready', t: 0, target: 0, misses: 0, tension: 0, grip: 0, wins: 0, took: 0,
   }
   const hub = world.createRigidBody(
     R.RigidBodyDesc.dynamic().setTranslation(claw.x, CLAW.rest, claw.z).setLinearDamping(0.55).setAngularDamping(3.2).setCanSleep(false).setAdditionalSolverIterations(6),
@@ -188,13 +224,13 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
     }
     const joint = world.createImpulseJoint(
       R.JointData.revolute(at, { x: 0, y: 0, z: 0 }, { x: -e.z, y: 0, z: e.x }), hub, body, true,
-    )
+    ) as Rapier.RevoluteImpulseJoint
     joint.setContactsEnabled(false)
     joint.setLimits(-0.06, CLAW.open + 0.04)
     joint.configureMotorModel(R.MotorModel.ForceBased)
     return { a, e, body, joint, angle: CLAW.open }
   })
-  function motor(target, force) {
+  function motor(target: number, force: number) {
     claw.grip = force
     for (const f of fingers) {
       f.joint.configureMotorPosition(target, 420, 26)
@@ -204,7 +240,7 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
   motor(CLAW.open, 120)
 
   const input = { x: 0, z: 0 }
-  const go = (phase) => {
+  const go = (phase: Phase) => {
     claw.phase = phase
     claw.t = 0
     events.push({ type: phase })
@@ -217,7 +253,7 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
   }
   // Wood grips the claw, and would grip the fingertips and the chute's edge just as well on the way out.
   // So a letter turns slippery when the claw lets go, until it is won or back in the pile.
-  function slick(t, on) {
+  function slick(t: Toy, on: boolean) {
     if (!!t.slick === on) return
     t.slick = on
     for (let i = 0; i < t.body.numColliders(); i++) {
@@ -236,15 +272,15 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
     })
   }
 
-  function drive(tx, tz, max) {
+  function drive(tx: number, tz: number, max: number) {
     // The trolley accelerates like a small motor on rails.
-    for (const k of ['x', 'z']) {
-      const want = k === 'x' ? tx : tz, v = 'v' + k
+    for (const k of AXES) {
+      const want = k === 'x' ? tx : tz, v = `v${k}` as const
       claw[v] += clamp(want * max - claw[v], -17 * STEP, 17 * STEP)
       claw[k] += claw[v] * STEP
     }
   }
-  const seek = (tx, tz) => {
+  const seek = (tx: number, tz: number) => {
     const dx = tx - claw.x, dz = tz - claw.z
     drive(clamp(dx * 1.5, -1, 1), clamp(dz * 1.5, -1, 1), 3.1)
     return Math.hypot(dx, dz) < 0.05 && Math.hypot(claw.vx, claw.vz) < 0.12
@@ -267,12 +303,12 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
     switch (claw.phase) {
       case 'ready': {
         drive(input.x, input.z, 2.7)
-        for (const k of ['x', 'z']) {
-          const lim = REACH[k]
+        for (const k of AXES) {
+          const lim = REACH[k], v = `v${k}` as const
           if (Math.abs(claw[k]) > lim) {
-            if (Math.abs(claw['v' + k]) > 1.2) events.push({ type: 'bump' })
+            if (Math.abs(claw[v]) > 1.2) events.push({ type: 'bump' })
             claw[k] = clamp(claw[k], -lim, lim)
-            claw['v' + k] = 0
+            claw[v] = 0
           }
         }
         break
@@ -386,14 +422,14 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
     for (const t of toys) {
       if (t.state === 'out') continue
       const p = t.body.translation()
-      if (t.slick && t.state === 'pile' && t.due < time) slick(t, false)
+      if (t.slick && t.state === 'pile' && (t.due ?? 0) < time) slick(t, false)
       if (t.state === 'pile' && p.y < 0.9 && inChute(p)) {
         // Whatever the claw let go of counts. A letter that rolls in while letters are going home does not, so in it goes again.
-        if (!(t.due > time) && (time < shut || t.home > time)) { giveBack(t); continue }
+        if (!((t.due ?? 0) > time) && (time < shut || (t.home ?? 0) > time)) { giveBack(t); continue }
         t.due = 0
         t.state = 'chute'
         t.t = 0
-        claw.wins = (claw.wins || 0) + 1
+        claw.wins++
         events.push({ type: 'prize', toy: t })
       } else if (t.state === 'chute') {
         t.t += STEP
@@ -424,7 +460,7 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
     return { x: p.x * 0.8, y: 6.1, z: p.z * 0.8 }
   }
   // Letters that jumped in keep the speed they arrived with.
-  function giveBack(t, thrown) {
+  function giveBack(t: Toy, thrown?: Throw) {
     if (thrown) shut = time + 3
     t.home = time + 3
     t.due = 0
@@ -447,16 +483,19 @@ export function createSim(R, { seed = 1, stock = STOCK, pile = null, tune = {} }
     t.body.setAngvel({ x: rnd() * 6 - 3, y: rnd() * 6 - 3, z: rnd() * 6 - 3 }, true)
   }
 
-  if (pile) for (const [ch, ...n] of pile) addToy(ch, { x: n[0], y: n[1], z: n[2] }, { x: n[3], y: n[4], z: n[5], w: n[6] })
+  if (pile) for (const [ch, ...rest] of pile) {
+    const n = rest.map(Number)
+    addToy(String(ch), { x: n[0], y: n[1], z: n[2] }, { x: n[3], y: n[4], z: n[5], w: n[6] })
+  }
   else {
-    const order = [...stock].map((ch) => [rnd(), ch]).sort((a, b) => a[0] - b[0])
+    const order = [...stock].map((ch) => [rnd(), ch] as const).sort((a, b) => a[0] - b[0])
     order.forEach(([, ch], i) => {
       const p = spot()
       addToy(ch, { x: p.x, y: 1 + i * 0.32, z: p.z }, turn())
     })
   }
   const save = () =>
-    toys.map((t) => {
+    toys.map((t): (string | number)[] => {
       const p = t.body.translation(), q = t.body.rotation()
       return [t.ch, ...[p.x, p.y, p.z, q.x, q.y, q.z, q.w].map((n) => +n.toFixed(4))]
     })

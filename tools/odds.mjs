@@ -1,7 +1,7 @@
 // Plays the machine without a screen and reports how often a careful player wins.
 // node tools/odds.mjs [games] [key=value ...]     node tools/odds.mjs --piles 1 20 prints settled piles
 import R from '@dimforge/rapier3d-compat'
-import { createSim, pieces, random, REACH, CHUTE, STOCK, STEP } from '../src/sim.js'
+import { createSim, pieces, random, REACH, CHUTE, STOCK, STEP } from '../src/sim.ts'
 await R.init()
 const args = process.argv.slice(2)
 if (args[0] === '--piles') {

@@ -1,17 +1,40 @@
 // The two moments worth a fuss. After Continue the won letters take a bow on top of the board and jump back into the machine.
 // After the second round the sign turns over and a golden ticket feeds out. Everything runs on the machine's own clock.
-import * as THREE from 'three'
+import type * as THREE from 'three'
+import type { createSound } from './sound.ts'
+import type { createTicket, Facts } from './ticket.ts'
+import type { Toy } from './sim.ts'
 
-const clamp = (x) => Math.max(0, Math.min(1, x)), mix = (a, b, t) => a + (b - a) * t
-const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x) }
+const clamp = (x: number) => Math.max(0, Math.min(1, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t
+const smooth = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x) }
 
-export function createShow({ lamps, sign, words, winner, key, gain, ticket, sound, landing, still }) {
+/** A letter lifted off the page, where it lay, so it can cross to the machine. */
+export interface Actor { toy: Toy; el: HTMLElement; x: number; y: number; size: number; lean: number }
+export interface Stage { rail: number; zoom: number; turn: boolean }
+export interface Landing { x: number; y: number; size: number; drop: (vy?: number, vx?: number) => void }
+type Performer = Actor & { up: number; hop: number; go: number; fly: number; to: Landing; knocked: boolean; spin: number; foot: number; gone?: boolean }
+type Prize = { from: number; end: () => void; step: number; swapped: boolean; torn?: boolean; done?: boolean; settled?: number }
+interface Attribute { count: number; getX(i: number): number; setXYZ(i: number, x: number, y: number, z: number): void; needsUpdate: boolean }
+// Only what the show touches, so the tests can stand in for the machine.
+interface Props<T> {
+  lamps: { geometry: { attributes: Record<string, unknown> } }
+  sign: { uniforms: Record<string, { value: unknown }> }
+  words: T; winner: T
+  key: { intensity: number }
+  gain: { value: THREE.Vector2 }
+  ticket: { mesh: { visible: boolean }; print: ReturnType<typeof createTicket>['print']; place: ReturnType<typeof createTicket>['place'] }
+  sound: Pick<ReturnType<typeof createSound>, 'win' | 'knock' | 'feed' | 'tear'>
+  landing: (t: Toy) => Landing
+  still: boolean
+}
+
+export function createShow<T>({ lamps, sign, words, winner, key, gain, ticket, sound, landing, still }: Props<T>) {
   // ---- Bulbs: one mesh, coloured per bulb so they can run in turn.
-  const colours = lamps.geometry.attributes.color, at = lamps.geometry.attributes.position, bulb = []
+  const colours = lamps.geometry.attributes.color as Attribute, at = lamps.geometry.attributes.position as Attribute, bulb: number[] = []
   for (let i = 0; i < at.count; i++) bulb.push(Math.max(0, Math.min(5, Math.round((at.getX(i) + 3.25) / 1.3))))
-  const power = key.intensity, base = gain.value.clone(), lit = Array(6).fill(1)
-  let clock = 0, chase = null
-  function lights(dt) {
+  const power = key.intensity, base = gain.value.clone(), lit = Array<number>(6).fill(1)
+  let clock = 0, chase: { from: number; for: number } | null = null
+  function lights(dt: number) {
     let settled = true
     const t = chase ? clock - chase.from : 0, k = chase ? smooth(t / 0.15) * (1 - smooth((t - chase.for) / 0.5)) : 0
     for (let i = 0; i < 6; i++) {
@@ -30,11 +53,12 @@ export function createShow({ lamps, sign, words, winner, key, gain, ticket, soun
     key.intensity = power * warm
     gain.value.copy(base).multiplyScalar(warm)
   }
-  const run = (seconds) => { if (!still) chase = { from: clock, for: seconds } }
+  const run = (seconds: number) => { if (!still) chase = { from: clock, for: seconds } }
 
   // ---- The parade: photographs of the letters cross from the page to the machine and turn back into the real ones.
-  let parade = null, queue = null
-  function bow(cast, { rail, zoom, turn }, end) {
+  let parade: { cast: Performer[]; zoom: number; from: number; end: () => void; over: number } | null = null
+  let queue: { toys: Toy[]; from: number; sent: number; end: () => void; over: number } | null = null
+  function bow(cast: Actor[], { rail, zoom, turn }: Stage, end: () => void) {
     run(still ? 0 : 2.5)
     sound.win()
     if (still) {
@@ -43,19 +67,19 @@ export function createShow({ lamps, sign, words, winner, key, gain, ticket, soun
       queue = { toys: cast.map((c) => c.toy), from: clock, sent: 0, end, over: Math.max(1.8, cast.length * 0.17 + 0.6) }
       return
     }
-    const n = cast.length, gap = (i) => 0.075 * i - 0.0035 * i * i
-    cast.forEach((c, i) => {
+    const n = cast.length, gap = (i: number) => 0.075 * i - 0.0035 * i * i
+    const troupe = cast.map((c, i): Performer => {
       // The one nearest the machine leaves first.
       const k = turn ? n - 1 - i : i
-      Object.assign(c, {
+      return Object.assign(c, {
         up: 0.42 + gap(k) * 0.9, hop: 0.40 + (k % 3) * 0.02, go: 1.72 + gap(k) * 1.75, fly: 0.62,
         to: landing(c.toy), knocked: false, spin: (turn ? 1 : i % 2 ? 1 : -1) * Math.PI * 2, foot: rail - c.size * 0.44,
       })
     })
-    parade = { cast, zoom, from: clock, end, over: Math.max(...cast.map((c) => c.go + c.fly)) + 0.75 }
+    parade = { cast: troupe, zoom, from: clock, end, over: Math.max(...troupe.map((c) => c.go + c.fly)) + 0.75 }
   }
-  function walk() {
-    const { cast, zoom, from } = parade, t = clock - from
+  function walk(p_: NonNullable<typeof parade>) {
+    const { cast, zoom, from } = p_, t = clock - from
     for (const c of cast) {
       if (c.gone) continue
       let { x, y } = c, sx = 1, sy = 1, turn = c.lean, size = 1
@@ -94,28 +118,28 @@ export function createShow({ lamps, sign, words, winner, key, gain, ticket, soun
       const s = c.size * size
       c.el.style.transform = `translate(${x - c.size / 2}px, ${y - c.size / 2 + (1 - sy) * s * 0.44}px) rotate(${turn}rad) scale(${size * sx}, ${size * sy})`
     }
-    if (t > parade.over) { const { end } = parade; parade = null; end() }
+    if (t > p_.over) { const { end } = p_; parade = null; end() }
   }
 
-  function refill() {
-    const t = clock - queue.from
-    while (queue.sent < queue.toys.length && t >= queue.sent * 0.17) landing(queue.toys[queue.sent++]).drop()
-    if (t > queue.over) { const { end } = queue; queue = null; end() }
+  function refill(q: NonNullable<typeof queue>) {
+    const t = clock - q.from
+    while (q.sent < q.toys.length && t >= q.sent * 0.17) landing(q.toys[q.sent++]).drop()
+    if (t > q.over) { queue = null; q.end() }
   }
 
   // ---- The sign goes dark, turns over and starts again.
-  let prize = null
+  let prize: Prize | null = null
   const OUT = 0.55, PRINT = 1.25, TEAR = 0.85, STEPS = 9
-  function win(facts, end) {
+  function win(facts: Facts, end: () => void) {
     ticket.print(facts)
     run(OUT + PRINT + TEAR + 0.4)
     sound.win(true)
     prize = { from: clock, end, step: -1, swapped: false }
     if (still) { sign.uniforms.uWords.value = winner; ticket.place(1, 1, clock); ticket.mesh.visible = true; prize.done = true; end() }
   }
-  function reward(dt) {
+  function reward(prize: Prize) {
     const t = clock - prize.from
-    if (prize.done) { ticket.place(1, 1, still ? 0 : clock - prize.settled); return }
+    if (prize.done) { ticket.place(1, 1, still ? 0 : clock - (prize.settled ?? clock)); return }
     if (t > 0.16 && !prize.swapped) { prize.swapped = true; sign.uniforms.uWords.value = winner }
     sign.uniforms.uOn.value = t < 0.16 ? mix(1, 0.05, smooth(t / 0.12)) : mix(0.05, 1, smooth((t - 0.24) / 0.1)) * (t > 0.24 ? 1 + 0.35 * Math.exp(-(t - 0.24) * 3) : 1)
     if (t < OUT) return
@@ -131,6 +155,6 @@ export function createShow({ lamps, sign, words, winner, key, gain, ticket, soun
   return {
     bow, win,
     get busy() { return !!parade || !!queue || !!(prize && !prize.done) },
-    step(dt) { clock += dt; lights(dt); if (parade) walk(); if (queue) refill(); if (prize) reward(dt) },
+    step(dt: number) { clock += dt; lights(dt); if (parade) walk(parade); if (queue) refill(queue); if (prize) reward(prize) },
   }
 }

@@ -1,12 +1,13 @@
 // Where the machine and the board go on the screen. Shared by the still picture and the live scene, so one can replace the other.
 export const FOV = 26
-export function boardLayout(w, h) {
+export interface Layout { name: 'wide' | 'phone'; zoom: number }
+export function boardLayout(w: number, h: number): Layout {
   const wide = w > h && h >= 560
   if (wide) return { name: 'wide', zoom: Math.min(1.4, Math.max(0.74, Math.min(h / 780, w / 1240))) }
   if (w <= h) return { name: 'phone', zoom: Math.min(1.5, (w - 16) / 360) }
   return { name: 'phone', zoom: Math.min(1.1, (h - 24) / 226, (w * 0.42) / 360) }
 }
-export function framing(w, h, card) {
+export function framing(w: number, h: number, card: { top: number; right: number }) {
   const tall = w / h <= 1
   // Free area for the machine, next to or above the form.
   const box = tall ? { x: 0, y: 0, w, h: card.top } : { x: card.right, y: 0, w: w - card.right, h }

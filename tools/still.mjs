@@ -1,5 +1,5 @@
 // Take the still that shows while the machine loads.
-// 1. node tools/still.mjs   2. open /?bare&shot&seed=4 on the dev server at 900 x 1000   3. await import('/tools/still.js') in its console
+// 1. node tools/still.mjs   2. open /?bare&shot&seed=4 on the dev server at 900 x 1000   3. await import('/tools/still.ts') in its console
 import { createServer } from 'node:http'
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

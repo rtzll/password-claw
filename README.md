@@ -31,7 +31,7 @@ bun run dev
 
 Open [localhost:5197](http://127.0.0.1:5197/). `bun run build` writes a static site to `dist/`.
 
-`bun run test` plays randomized games with [tear](https://github.com/anomalyco/tear). It checks that no letter is ever lost, that only the claw can win one and that the form can always be completed.
+`bun run typecheck` checks the types. `bun run test` plays randomized games with [tear](https://github.com/anomalyco/tear). It checks that no letter is ever lost, that only the claw can win one and that the form can always be completed.
 
 ## How it works
 
@@ -45,7 +45,7 @@ The claw hangs from a simulated cable and its three fingers are hinged motors, s
 
 ## Limits
 
-- The download is about 7 MB.
+- The download is about 6 MB.
 - The page lowers its resolution when frames run slow. It has been checked in a desktop browser and an emulated phone.
 - With reduced motion turned on, letters and celebrations appear in place.
 

@@ -2,17 +2,18 @@
 import * as THREE from 'three'
 import light from './light.json' with { type: 'json' }
 
-const KIND = {
+const KIND: Record<string, [kind: number, colour: string]> = {
   Oxblood: [0, '#4d0d0a'], Cream: [0, '#a8905f'], Boards: [1, '#38524d'], Steel: [2, '#a8a298'], Dark: [3, '#35322e'],
   Brass: [2, '#b98a40'], Plate: [6, '#e0a94e'], Bakelite: [4, '#5c0503'], Rubber: [5, '#0b0b0b'], Floor: [1, '#4a3320'],
 }
 
-export function surfaces({ noise, wood, wear, fill, bounce, inside }) {
+interface Maps { noise: THREE.Texture; wood: THREE.Texture; wear: THREE.Texture; fill: THREE.Texture; bounce: THREE.Texture; inside: THREE.Texture }
+export function surfaces({ noise, wood, wear, fill, bounce, inside }: Maps) {
   const shared = {
     uNoise: { value: noise }, uWood: { value: wood }, uWear: { value: wear }, uFill: { value: fill }, uBounce: { value: bounce },
-    uInside: { value: inside }, uGain: { value: new THREE.Vector2(light.fill, light.bounce) }, uLamps: { value: 1 },
+    uInside: { value: inside }, uGain: { value: new THREE.Vector2(light.fill, light.bounce) },
   }
-  const make = (name, still) => {
+  const make = (name: string, still: boolean) => {
     if (name === 'Lamp') return new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.6, 0.26).multiplyScalar(9), vertexColors: true })
     if (name === 'Sign') return new THREE.MeshBasicMaterial({ color: new THREE.Color(0.8, 0.6, 0.35) })
     const [kind, colour] = KIND[name]
@@ -25,7 +26,7 @@ export function surfaces({ noise, wood, wear, fill, bounce, inside }) {
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', /* glsl */ `#include <common>
           varying vec3 vAt, vOn; varying vec2 vMap;
-          uniform sampler2D uNoise, uWood, uWear, uFill, uBounce; uniform samplerCube uInside; uniform vec3 uColour; uniform vec2 uGain; uniform float uLamps;
+          uniform sampler2D uNoise, uWood, uWear, uFill, uBounce; uniform samplerCube uInside; uniform vec3 uColour; uniform vec2 uGain;
           struct Skin { vec3 colour; float rough, metal, height, open; };
           vec3 tri(sampler2D t, vec3 p, vec3 w){ return texture2D(t, p.xy).rgb * w.z + texture2D(t, p.zy + .37).rgb * w.x + texture2D(t, p.xz + .71).rgb * w.y; }
           Skin skin(vec3 p, vec3 n){
