@@ -76,7 +76,18 @@ interface Props<T> {
   still: boolean
 }
 
-export function createShow<T>({ lamps, sign, words, winner, key, gain, ticket, sound, landing, still }: Props<T>) {
+export function createShow<T>({
+  lamps,
+  sign,
+  words: _words,
+  winner,
+  key,
+  gain,
+  ticket,
+  sound,
+  landing,
+  still,
+}: Props<T>) {
   // ---- Bulbs: one mesh, coloured per bulb so they can run in turn.
   const colours = lamps.geometry.attributes.color as Attribute,
     at = lamps.geometry.attributes.position as Attribute,

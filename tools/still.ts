@@ -1,5 +1,5 @@
 // Switch the machine off, empty it, take its picture and note where the bulbs are.
-const { scene, camera, renderer, composer, shoot, sim, key, bloom, THREE, aim } = window.claw
+const { scene, camera, renderer, shoot, sim, key, THREE, aim } = window.claw
 const { framing } = await import('../src/framing.ts')
 const f = framing(innerWidth, innerHeight, { right: 0, top: innerHeight })
 // Room around the machine for the soft edges, and a claw that has opened and stopped swinging.

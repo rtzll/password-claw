@@ -1,0 +1,5 @@
+{
+  "ignorePatterns": ["dist/", ".cloudflare/", ".work/", "public/", "scene/*.js"],
+  "options": { "typeAware": true },
+  "rules": { "typescript/no-misused-spread": "off" }
+}

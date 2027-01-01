@@ -117,6 +117,7 @@ async function panorama(n: string) {
   const [w, h] = new Uint16Array(b, 0, 2),
     src = new Uint8Array(b, 4),
     data = new Uint16Array(w * h * 4),
+    // oxlint-disable-next-line typescript/unbound-method -- a plain function
     half = THREE.DataUtils.toHalfFloat
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -178,6 +179,7 @@ const standard = (o: THREE.Mesh) => o.material as THREE.MeshStandardMaterial
 // The model's own materials only carry names. Ours replace them.
 const placeholders = new Set<THREE.Material>()
 model.scene.updateMatrixWorld(true)
+// oxlint-disable-next-line unicorn/no-useless-spread -- a copy: the loop moves children out
 for (const o of [...model.scene.children]) {
   const fixed = o.name === 'Case'
   o.position.set(0, 0, 0)
@@ -619,6 +621,7 @@ function portrait(t: Toy) {
   hidden.forEach((o) => (o.visible = true))
   const g = c.getContext('2d')!,
     im = g.createImageData(plateSize, plateSize),
+    // oxlint-disable-next-line typescript/unbound-method -- a plain function
     half = THREE.DataUtils.fromHalfFloat
   for (let y = 0; y < plateSize; y++)
     for (let x = 0; x < plateSize; x++) {
@@ -948,7 +951,9 @@ shoot()
 performance.mark('first picture ' + renderer.info.programs?.length)
 progress(1)
 canvas.classList.add('on')
-Promise.allSettled(canvas.getAnimations().map((a) => a.finished)).then(() => document.getElementById('wait')?.remove())
+void Promise.allSettled(canvas.getAnimations().map((a) => a.finished)).then(() =>
+  document.getElementById('wait')?.remove(),
+)
 if (query.has('shot')) canvas.style.transition = 'none'
 form.help = small ? 'Drag anywhere to move. Tap the red button to drop.' : 'Use the claw machine to pick each one.'
 // Runs the machine ahead without waiting for the screen. Handy for tests and recordings.
