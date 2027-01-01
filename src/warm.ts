@@ -4,10 +4,23 @@ import * as THREE from 'three'
 type Compiling = THREE.WebGLProgram & { isReady(): boolean }
 const compiling = (p: THREE.WebGLProgram): p is Compiling => 'isReady' in p
 
-interface Job { scene: THREE.Scene; camera: THREE.Camera; target: THREE.WebGLRenderTarget; quads: THREE.Material[]; last: THREE.Material[] }
-export async function warm(renderer: THREE.WebGLRenderer, { scene, camera, target, quads, last }: Job, progress: (p: number) => void) {
+interface Job {
+  scene: THREE.Scene
+  camera: THREE.Camera
+  target: THREE.WebGLRenderTarget
+  quads: THREE.Material[]
+  last: THREE.Material[]
+}
+export async function warm(
+  renderer: THREE.WebGLRenderer,
+  { scene, camera, target, quads, last }: Job,
+  progress: (p: number) => void,
+) {
   const known = () => (renderer.info.programs ?? []).filter(compiling)
-  const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), stage = new THREE.Scene(), end = new THREE.Scene(), tri = new THREE.PlaneGeometry(2, 2).deleteAttribute('normal')
+  const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
+    stage = new THREE.Scene(),
+    end = new THREE.Scene(),
+    tri = new THREE.PlaneGeometry(2, 2).deleteAttribute('normal')
   quads.forEach((m) => stage.add(new THREE.Mesh(tri, m)))
   last.forEach((m) => end.add(new THREE.Mesh(tri, m)))
   renderer.setRenderTarget(target)

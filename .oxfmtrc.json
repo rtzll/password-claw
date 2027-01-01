@@ -1,0 +1,16 @@
+{
+  "printWidth": 120,
+  "semi": false,
+  "singleQuote": true,
+  "ignorePatterns": [
+    "dist/",
+    ".cloudflare/",
+    ".work/",
+    "bun.lock",
+    "public/",
+    "scene/*.js",
+    "scene/board.json",
+    "src/*.json",
+    "index.html"
+  ]
+}

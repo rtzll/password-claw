@@ -9,7 +9,10 @@ const rapierWasm = (): Plugin => ({
   apply: 'build', // the dev server keeps the inlined copy
   transform(code, id) {
     if (!id.endsWith('/rapier3d-compat/dist/rapier.mjs')) return
-    const out = code.replace(/[\w$]+\.toByteArray\(["'][A-Za-z0-9+/=]{100000,}["']\)\.buffer/, 'new URL("./rapier_wasm3d_bg.wasm",import.meta.url)')
+    const out = code.replace(
+      /[\w$]+\.toByteArray\(["'][A-Za-z0-9+/=]{100000,}["']\)\.buffer/,
+      'new URL("./rapier_wasm3d_bg.wasm",import.meta.url)',
+    )
     if (out === code) this.error('Rapier changed how it inlines its WebAssembly. Update vite.config.ts.')
     return { code: out, map: null }
   },

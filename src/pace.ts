@@ -1,6 +1,11 @@
 // Trade a little sharpness for speed on slower graphics, one step per run of slow frames.
 export function createPace() {
-  let slow = 0, sum = 0, count = 0, before = 0, limit = 21, detail = 1
+  let slow = 0,
+    sum = 0,
+    count = 0,
+    before = 0,
+    limit = 21,
+    detail = 1
   // Takes the time since the last frame in ms. Returns the new detail when it should change.
   return (gap: number): number | null => {
     if (!(gap < 120)) return null // a hidden tab or a hiccup, not the graphics

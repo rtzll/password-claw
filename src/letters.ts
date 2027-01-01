@@ -2,19 +2,28 @@
 import * as THREE from 'three'
 import font, { type Point } from './font.ts'
 
-const R = 0.055, FILLET = 0.035, H = font.depth / 2
+const R = 0.055,
+  FILLET = 0.035,
+  H = font.depth / 2
 
 function soften(c: Point[]) {
   // Replace sharp corners with a small arc, as a router bit would leave them.
   const out: Point[] = []
   c.forEach((p, i) => {
-    const a = c[(i + c.length - 1) % c.length], b = c[(i + 1) % c.length]
-    const u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]]
-    const lu = Math.hypot(...u), lv = Math.hypot(...v)
+    const a = c[(i + c.length - 1) % c.length],
+      b = c[(i + 1) % c.length]
+    const u = [a[0] - p[0], a[1] - p[1]],
+      v = [b[0] - p[0], b[1] - p[1]]
+    const lu = Math.hypot(...u),
+      lv = Math.hypot(...v)
     const cos = (u[0] * v[0] + u[1] * v[1]) / (lu * lv)
-    if (cos < -0.86) { out.push(p); return }
+    if (cos < -0.86) {
+      out.push(p)
+      return
+    }
     const t = Math.min(FILLET, lu * 0.45, lv * 0.45)
-    const s = [p[0] + (u[0] / lu) * t, p[1] + (u[1] / lu) * t], e = [p[0] + (v[0] / lv) * t, p[1] + (v[1] / lv) * t]
+    const s = [p[0] + (u[0] / lu) * t, p[1] + (u[1] / lu) * t],
+      e = [p[0] + (v[0] / lv) * t, p[1] + (v[1] / lv) * t]
     for (let k = 0; k <= 4; k++) {
       const q = k / 4
       out.push([0, 1].map((j) => (1 - q) ** 2 * s[j] + 2 * q * (1 - q) * p[j] + q * q * e[j]))
@@ -32,16 +41,21 @@ export function letterGeometry(ch: string) {
   const made = store.get(ch)
   if (made) return made
   const g = font.glyphs[ch]
-  const pos: number[] = [], nor: number[] = [], idx: number[] = []
+  const pos: number[] = [],
+    nor: number[] = [],
+    idx: number[] = []
   const area = (c: Point[]) => THREE.ShapeUtils.area(c.map(vec))
   const loops = g.fine.map((c, i) => {
     let p = soften(c)
     // Outside loops run anticlockwise, holes clockwise, so the normal is always to the right.
     if (area(p) > 0 !== g.solid[i]) p = p.reverse()
     const n = p.map((q, k) => {
-      const a = p[(k + p.length - 1) % p.length], b = p[(k + 1) % p.length]
-      const e1 = [q[0] - a[0], q[1] - a[1]], e2 = [b[0] - q[0], b[1] - q[1]]
-      const l1 = Math.hypot(...e1), l2 = Math.hypot(...e2)
+      const a = p[(k + p.length - 1) % p.length],
+        b = p[(k + 1) % p.length]
+      const e1 = [q[0] - a[0], q[1] - a[1]],
+        e2 = [b[0] - q[0], b[1] - q[1]]
+      const l1 = Math.hypot(...e1),
+        l2 = Math.hypot(...e2)
       const m = [e1[1] / l1 + e2[1] / l2, -e1[0] / l1 - e2[0] / l2]
       const l = Math.hypot(...m) || 1
       return [m[0] / l, m[1] / l, Math.min(1.5, 2 / l)]
@@ -54,7 +68,8 @@ export function letterGeometry(ch: string) {
     for (let k = 0; k <= S * 2 + 1; k++) {
       const front = k > S
       const f = front ? ((k - S - 1) / S) * (Math.PI / 2) : ((k - S) / S) * (Math.PI / 2)
-      const inset = R * (1 - Math.cos(f)), z = (front ? H - R : R - H) + R * Math.sin(f)
+      const inset = R * (1 - Math.cos(f)),
+        z = (front ? H - R : R - H) + R * Math.sin(f)
       rows.push(pos.length / 3)
       p.forEach((q, i) => {
         pos.push(q[0] - n[i][0] * inset * n[i][2], q[1] - n[i][1] * inset * n[i][2], z)
@@ -63,12 +78,16 @@ export function letterGeometry(ch: string) {
     }
     for (let k = 0; k < rows.length - 1; k++)
       for (let i = 0; i < p.length; i++) {
-        const j = (i + 1) % p.length, a = rows[k], b = rows[k + 1]
+        const j = (i + 1) % p.length,
+          a = rows[k],
+          b = rows[k + 1]
         idx.push(a + i, a + j, b + j, a + i, b + j, b + i)
       }
   }
   type Loop = (typeof loops)[number]
-  const caps = loops.map(({ p, n }) => p.map((q, i) => new THREE.Vector2(q[0] - n[i][0] * R * n[i][2], q[1] - n[i][1] * R * n[i][2])))
+  const caps = loops.map(({ p, n }) =>
+    p.map((q, i) => new THREE.Vector2(q[0] - n[i][0] * R * n[i][2], q[1] - n[i][1] * R * n[i][2])),
+  )
   loops.forEach((l, i) => {
     if (!l.solid) return
     const single = g.solid.filter(Boolean).length === 1
@@ -79,21 +98,33 @@ export function letterGeometry(ch: string) {
     const tri = THREE.ShapeUtils.triangulateShape(clean(l), single ? loops.filter((h) => !h.solid).map(clean) : [])
     for (const side of [1, -1]) {
       const base = pos.length / 3
-      flat.forEach((q) => { pos.push(q.x, q.y, side * H); nor.push(0, 0, side) })
+      flat.forEach((q) => {
+        pos.push(q.x, q.y, side * H)
+        nor.push(0, 0, side)
+      })
       for (const [a, b, c] of tri) {
-        const ccw = (flat[b].x - flat[a].x) * (flat[c].y - flat[a].y) - (flat[b].y - flat[a].y) * (flat[c].x - flat[a].x) > 0
+        const ccw =
+          (flat[b].x - flat[a].x) * (flat[c].y - flat[a].y) - (flat[b].y - flat[a].y) * (flat[c].x - flat[a].x) > 0
         if (ccw === side > 0) idx.push(base + a, base + b, base + c)
         else idx.push(base + a, base + c, base + b)
       }
     }
   })
   if (g.dowel) {
-    const [x, y0, y1] = g.dowel, base = pos.length / 3, n = 20
+    const [x, y0, y1] = g.dowel,
+      base = pos.length / 3,
+      n = 20
     for (let i = 0; i <= n; i++) {
       const a = (i / n) * Math.PI * 2
-      for (const y of [y0, y1]) { pos.push(x + Math.cos(a) * 0.085, y, Math.sin(a) * 0.085); nor.push(Math.cos(a), 0, Math.sin(a)) }
+      for (const y of [y0, y1]) {
+        pos.push(x + Math.cos(a) * 0.085, y, Math.sin(a) * 0.085)
+        nor.push(Math.cos(a), 0, Math.sin(a))
+      }
     }
-    for (let i = 0; i < n; i++) { const a = base + i * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2) }
+    for (let i = 0; i < n; i++) {
+      const a = base + i * 2
+      idx.push(a, a + 1, a + 3, a, a + 3, a + 2)
+    }
   }
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
@@ -103,31 +134,54 @@ export function letterGeometry(ch: string) {
   return geo
 }
 
-export const PAINT = ['#6e0d06', '#a86203', '#0f3d58', '#b9a678', '#1a4427', '#8a2a03', '#1b1e22'].map((c) => new THREE.Color(c))
+export const PAINT = ['#6e0d06', '#a86203', '#0f3d58', '#b9a678', '#1a4427', '#8a2a03', '#1b1e22'].map(
+  (c) => new THREE.Color(c),
+)
 
-interface Textures { edges: THREE.Texture; noise: THREE.Texture; wood: THREE.Texture }
+interface Textures {
+  edges: THREE.Texture
+  noise: THREE.Texture
+  wood: THREE.Texture
+}
 // One material for every letter, so they draw as one batch. What differs between them sits in a small
 // texture, a row per instance: paint and atlas cell, then the four seeds.
-export function letterMaterial({ edges, noise, wood }: Textures, letters: { ch: string; colour: THREE.Color }[], seed: () => number) {
+export function letterMaterial(
+  { edges, noise, wood }: Textures,
+  letters: { ch: string; colour: THREE.Color }[],
+  seed: () => number,
+) {
   const own = new Float32Array(letters.length * 8)
-  letters.forEach(({ ch, colour }, i) => own.set([colour.r, colour.g, colour.b, font.glyphs[ch].cell, seed(), seed(), seed(), seed()], i * 8))
+  letters.forEach(({ ch, colour }, i) =>
+    own.set([colour.r, colour.g, colour.b, font.glyphs[ch].cell, seed(), seed(), seed(), seed()], i * 8),
+  )
   const coats = new THREE.DataTexture(own, 2, letters.length, THREE.RGBAFormat, THREE.FloatType)
   coats.needsUpdate = true
   const uniforms = {
-    uEdges: { value: edges }, uNoise: { value: noise }, uWood: { value: wood }, uGrid: { value: new THREE.Vector4(font.cols, font.rows, font.span, font.range) },
+    uEdges: { value: edges },
+    uNoise: { value: noise },
+    uWood: { value: wood },
+    uGrid: { value: new THREE.Vector4(font.cols, font.rows, font.span, font.range) },
     uCoats: { value: coats },
   }
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 })
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms)
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform highp sampler2D uCoats; flat varying vec4 vPaint, vSeed;\nvarying vec3 vAt; varying vec3 vOn;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform highp sampler2D uCoats; flat varying vec4 vPaint, vSeed;\nvarying vec3 vAt; varying vec3 vOn;',
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
 vAt = position; vOn = normal;
 int who = int(getIndirectIndex(gl_DrawID));
-vPaint = texelFetch(uCoats, ivec2(0, who), 0); vSeed = texelFetch(uCoats, ivec2(1, who), 0);`)
+vPaint = texelFetch(uCoats, ivec2(0, who), 0); vSeed = texelFetch(uCoats, ivec2(1, who), 0);`,
+      )
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', /* glsl */ `#include <common>
+      .replace(
+        '#include <common>',
+        /* glsl */ `#include <common>
           varying vec3 vAt; varying vec3 vOn;
           uniform sampler2D uEdges, uNoise, uWood; uniform vec4 uGrid;
           flat varying vec4 vPaint, vSeed;
@@ -178,16 +232,20 @@ vPaint = texelFetch(uCoats, ivec2(0, who), 0); vSeed = texelFetch(uCoats, ivec2(
             k.rough = mix(mix(.30, .56, na.r) + nb.b * .10 + grime * .22, .86, bare);
             k.height = (1. - max(rim, chip)) * .0085 + (1. - bare) * (wd.r * .0022 + nb.r * .0016) + bare * (wd.r * .006 - wd.g * .005) - wd.b * .0035;
             return k;
-          }`)
+          }`,
+      )
       .replace('#include <color_fragment>', 'Coat k = coat(vAt, normalize(vOn)); diffuseColor.rgb = k.colour;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = k.rough;')
-      .replace('#include <normal_fragment_maps>', /* glsl */ `
+      .replace(
+        '#include <normal_fragment_maps>',
+        /* glsl */ `
           { vec3 sx = dFdx(vViewPosition), sy = dFdy(vViewPosition);
             float hx = dFdx(k.height), hy = dFdy(k.height);
             vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
             float det = dot(sx, r1);
             vec3 g = sign(det) * (hx * r1 + hy * r2);
-            normal = normalize(abs(det) * normal + g); }`)
+            normal = normalize(abs(det) * normal + g); }`,
+      )
   }
   m.customProgramCacheKey = () => 'letter'
   return { material: m, coats }

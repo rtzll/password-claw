@@ -9,7 +9,14 @@ export interface Glyph {
   cell: number
   dowel?: number[] | null
 }
-export interface Font { depth: number; cols: number; rows: number; span: number; range: number; glyphs: Record<string, Glyph> }
+export interface Font {
+  depth: number
+  cols: number
+  rows: number
+  span: number
+  range: number
+  glyphs: Record<string, Glyph>
+}
 
 const font: Font = raw
 export default font

@@ -3,7 +3,9 @@ import { boardLayout, framing } from './framing.ts'
 import still from './still.json'
 import black from '@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2?url'
 
-const form = document.getElementById('form') as HTMLFormElement, wait = document.getElementById('wait') as HTMLElement, root = document.documentElement
+const form = document.getElementById('form') as HTMLFormElement,
+  wait = document.getElementById('wait') as HTMLElement,
+  root = document.documentElement
 // Every listener outside the form hangs on this, so a teardown can drop them all at once.
 export const life = new AbortController()
 // The sign and the plate are drawn with this, so they have to wait for it.
@@ -16,8 +18,14 @@ export function layout() {
   root.style.setProperty('--zoom', String(b.zoom))
   const f = framing(innerWidth, innerHeight, form.getBoundingClientRect())
   // The still was taken from another distance, so line them up at the machine's front face rather than its middle.
-  const front = (s: number, h: number) => { const d = h / (2 * f.t * s), size = h / (2 * f.t * (d - 3.7)); return { size, drop: (3.7 * 5.1 * size) / d } }
-  const now = front(f.scale, innerHeight), then = front(still.scale, 1000), k = now.size / then.size
+  const front = (s: number, h: number) => {
+    const d = h / (2 * f.t * s),
+      size = h / (2 * f.t * (d - 3.7))
+    return { size, drop: (3.7 * 5.1 * size) / d }
+  }
+  const now = front(f.scale, innerHeight),
+    then = front(still.scale, 1000),
+    k = now.size / then.size
   wait.style.transform = `translate(${f.cx * innerWidth - still.x * k}px, ${f.cy * innerHeight + now.drop - (still.y + then.drop + (still.aim - f.aim) * then.size) * k}px) scale(${k})`
   return f
 }
@@ -40,5 +48,7 @@ addEventListener('resize', layout, { signal: life.signal })
 wait.hidden = false
 import('./main.ts').catch((e: unknown) => {
   console.error(e)
-  document.getElementById('hint')!.textContent = document.createElement('canvas').getContext('webgl2') ? 'Out of order. Reload to try again.' : 'The machine needs WebGL 2, which this browser has turned off.'
+  document.getElementById('hint')!.textContent = document.createElement('canvas').getContext('webgl2')
+    ? 'Out of order. Reload to try again.'
+    : 'The machine needs WebGL 2, which this browser has turned off.'
 })

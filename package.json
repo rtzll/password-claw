@@ -1,12 +1,11 @@
 {
   "name": "password-claw",
-  "description": "Win your password one letter at a time from an arcade claw machine.",
-  "private": true,
   "version": "1.0.0",
-  "license": "MIT",
+  "private": true,
+  "description": "Win your password one letter at a time from an arcade claw machine.",
   "homepage": "https://password-claw.christianrotzoll.com/",
+  "license": "MIT",
   "repository": "github:rtzll/password-claw",
-  "packageManager": "bun@1.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5197",
@@ -42,5 +41,6 @@
   },
   "overrides": {
     "ws": "8.23.4"
-  }
+  },
+  "packageManager": "bun@1.5.0"
 }

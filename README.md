@@ -8,11 +8,11 @@ A sign-up form where you can't type your password. You win it, one wooden letter
 
 ## How to sign up
 
-| | Keyboard | Touch or mouse |
-| --- | --- | --- |
-| Move the claw | Arrows or WASD | Drag |
-| Drop it | Space | Red button |
-| Return your last letter | Backspace in the password field | **Put back** |
+|                         | Keyboard                        | Touch or mouse |
+| ----------------------- | ------------------------------- | -------------- |
+| Move the claw           | Arrows or WASD                  | Drag           |
+| Drop it                 | Space                           | Red button     |
+| Return your last letter | Backspace in the password field | **Put back**   |
 
 You need eight characters with a number and a symbol. The claw drops things, but its grip gets a little firmer after every miss. Do it all correctly and there's a golden ticket in it for you.
 
