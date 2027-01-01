@@ -38,7 +38,7 @@ Object.defineProperties(HTMLElement.prototype, {
 const REST = 'FG2A'
 const flat = { x: -Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 }
 const spots = (start: string): Pile =>
-  [...start, ...REST].map((ch, i) => [
+  Array.from(start + REST, (ch, i) => [
     ch,
     -0.2 + (i % 3) * 1.6,
     0.4 + Math.floor(i / 12),
