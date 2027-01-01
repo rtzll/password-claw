@@ -99,7 +99,7 @@ export class Game {
     this.hold()
   }
   hold() {
-    // Just below the fingertips: any higher, or at an angle, and it can catch. Grip is tools/odds.mjs's job.
+    // Just below the fingertips: any higher, or at an angle, and it can catch. Grip is tools/odds.ts's job.
     const h = this.sim.hub.translation(), { body } = this.cargo!
     body.setTranslation({ x: h.x, y: h.y - 2.6, z: h.z }, true)
     body.setRotation(flat, true)

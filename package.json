@@ -14,7 +14,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "tear test test/password.tear.ts --runs 40 & tear test test/calm.tear.ts --runs 40; a=$?; wait $! && exit $a",
-    "odds": "node tools/odds.mjs 4",
+    "odds": "node tools/odds.ts 4",
     "deploy": "cf deploy dist"
   },
   "dependencies": {

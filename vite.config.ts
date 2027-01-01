@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite'
 
 // Rapier's compat build carries its WebAssembly as 4 MB of base64 inside the script. The same file ships next
 // to it, so point at that instead: a smaller script, and the browser can compile the module as it arrives.
-// Node (tests and tools/odds.mjs) keeps using the package as published.
+// Node (tests and tools/odds.ts) keeps using the package as published.
 const rapierWasm = (): Plugin => ({
   name: 'rapier-wasm',
   enforce: 'pre',

@@ -1,4 +1,4 @@
-// The machine without its looks. Runs in the browser and, headless, in tools/odds.mjs.
+// The machine without its looks. Runs in the browser and, headless, in tools/odds.ts.
 // One unit is 10 cm. Y is up, +Z faces the player.
 import type Rapier from '@dimforge/rapier3d-compat'
 import { ShapeUtils, Vector2 } from 'three'

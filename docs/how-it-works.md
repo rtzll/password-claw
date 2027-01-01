@@ -20,15 +20,15 @@ To see both endings without the work, run the dev server and add `?cheat` to the
 ## Check it
 
 ```sh
-node tools/odds.mjs 4            # 24 drops by a careful bot; add from=7 for different piles
-node tools/odds.mjs 4 carry=60   # the same with a weaker grip
+node tools/odds.ts 4            # 24 drops by a careful bot; add from=7 for different piles
+node tools/odds.ts 4 carry=60   # the same with a weaker grip
 ```
 
 On 2026-12-26 the bot won 51 of 96 drops (53%; `from=` 0, 4, 8 and 12). It aims better than most people will.
 
 Letters turn slippery when the claw lets go. Before that, about a quarter of the letters brought to the chute caught on a fingertip or its edge. Now 5 of 80 miss, because the claw held them off to one side.
 
-`bun run test` plays the rules in random order with [tear](https://github.com/anomalyco/tear), pinned to 0.4.0. It needs Bun and takes under a minute on an M1 Pro. One test plays the normal version, the other the reduced-motion version with a long password. [test/game.ts](../test/game.ts) runs the real form, celebrations and physics without a screen. Games start with some letters already won and place the next ones in the claw, so grip and aim stay with `odds.mjs`. A failure prints the shortest way to repeat it. Add `--seed 7` for different games:
+`bun run test` plays the rules in random order with [tear](https://github.com/anomalyco/tear), pinned to 0.4.0. It needs Bun and takes under a minute on an M1 Pro. One test plays the normal version, the other the reduced-motion version with a long password. [test/game.ts](../test/game.ts) runs the real form, celebrations and physics without a screen. Games start with some letters already won and place the next ones in the claw, so grip and aim stay with `odds.ts`. A failure prints the shortest way to repeat it. Add `--seed 7` for different games:
 
 ```sh
 npx tear test test/password.tear.ts --runs 40 --seed 7
@@ -52,8 +52,8 @@ Needs the `ba` CLI (Baku 0.7.5) with a Cycles GPU, plus `uv`. The bake takes abo
 mkdir -p .work public
 uv run --no-project --with fonttools --with brotli --with numpy --with scipy --with pillow python tools/glyphs.py
 uv run --no-project --with numpy --with scipy --with pillow python tools/grain.py
-node scene/build.mjs
-node tools/compress.mjs
+node scene/build.ts
+node tools/compress.ts
 uv run --no-project --with numpy --with scipy --with pillow --with OpenEXR python tools/pack.py
 ```
 
@@ -61,10 +61,10 @@ For the form board alone:
 
 ```sh
 uv run --no-project --with numpy --with scipy --with pillow python tools/board.py
-node scene/build.mjs board
+node scene/build.ts board
 uv run --no-project --with pillow python tools/board_pack.py
 ```
 
-After changing the machine, take a new loading still. The steps are at the top of `tools/still.mjs`.
+After changing the machine, take a new loading still. The steps are at the top of `tools/still-server.ts`.
 
-`src/piles.json` holds seven starting piles that sit completely still. `node tools/odds.mjs --piles 1 20` searches for more. Regenerate them after changing the case or the letters.
+`src/piles.json` holds seven starting piles that sit completely still. `node tools/odds.ts --piles 1 20` searches for more. Regenerate them after changing the case or the letters.

@@ -1,4 +1,4 @@
-// Pack the modelled machine for the web: node tools/compress.mjs
+// Pack the modelled machine for the web: node tools/compress.ts
 // Lossless meshopt. No quantising: the shaders paint from the raw vertex positions.
 import { NodeIO } from '@gltf-transform/core'
 import { EXTMeshoptCompression } from '@gltf-transform/extensions'

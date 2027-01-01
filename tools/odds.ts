@@ -1,16 +1,16 @@
 // Plays the machine without a screen and reports how often a careful player wins.
-// node tools/odds.mjs [games] [key=value ...]     node tools/odds.mjs --piles 1 20 prints settled piles
+// node tools/odds.ts [games] [key=value ...]     node tools/odds.ts --piles 1 20 prints settled piles
 import R from '@dimforge/rapier3d-compat'
-import { createSim, pieces, random, REACH, CHUTE, STOCK, STEP } from '../src/sim.ts'
+import { createSim, pieces, random, REACH, CHUTE, STOCK, STEP, type Pile } from '../src/sim.ts'
 await R.init()
 const args = process.argv.slice(2)
 if (args[0] === '--piles') {
   // Search seeds from..to and keep only piles that come to a dead stop. Prints JSON lines.
-  for (let seed = +args[1]; seed < +args[2]; seed++) {
+  for (let seed = Number(args[1]); seed < Number(args[2]); seed++) {
     const s = createSim(R, { seed })
     for (let i = 0; i < 120 * 14; i++) s.step()
     const pile = s.save().filter((_, i) => s.toys[i].state === 'pile')
-    const top = Math.max(...pile.map((p) => p[2]))
+    const top = Math.max(...pile.map((p) => Number(p[2])))
     if (pile.length < 57 || top > 4.3) continue
     const t = createSim(R, { seed: 5, pile })
     for (let i = 0; i < 360; i++) t.step()
@@ -19,10 +19,10 @@ if (args[0] === '--piles') {
   }
   process.exit()
 }
-const n = +args[0] || 40
+const n = Number(args[0]) || 40
 const from = +(args.find((a) => a.startsWith('from='))?.slice(5) ?? 0)
 const tune = Object.fromEntries(args.slice(1).map((a) => a.split('=')).map(([k, v]) => [k, +v]))
-const piles = (await import('../src/piles.json', { with: { type: 'json' } })).default
+const piles = (await import('../src/piles.json', { with: { type: 'json' } })).default as unknown as Pile[]
 const parts = [...new Set(STOCK)].map((c) => pieces(c).length)
 let tally = { drops: 0, stray: 0, letters: 0, touched: 0, lifted: 0, won: 0, multi: 0 }, time = 0, worst = 0, seconds = 0, streaks = []
 const rnd = random(99 + from)
