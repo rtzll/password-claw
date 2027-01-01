@@ -36,8 +36,7 @@ check:
 
 # Many more Tear games, e.g. `just stress 7`.
 stress seed="42" runs="400":
-    node_modules/.bin/tear test test/password.tear.ts --seed {{seed}} --runs {{runs}}
-    node_modules/.bin/tear test test/calm.tear.ts --seed {{seed}} --runs {{runs}}
+    node_modules/.bin/tear test test/*.tear.ts --seed {{quote(seed)}} --runs {{quote(runs)}} --jobs 2
 
 # Play 24 drops with the careful bot.
 odds:
