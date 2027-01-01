@@ -19,7 +19,7 @@ To see both endings without the work, run the dev server and add `?cheat` to the
 
 ## Check it
 
-The scripts under `tools/` and `scene/build.ts` run directly with Node 22.18 or newer.
+Use Node 22.18 or newer for `tools/odds.ts`, `tools/compress.ts`, `tools/still-server.ts` and `scene/build.ts`. The browser loads `tools/play.ts` and `tools/still.ts` through Vite. Baku runs the JavaScript scene files directly.
 
 ```sh
 node tools/odds.ts 4            # 24 drops by a careful bot; add from=7 for different piles
@@ -30,10 +30,12 @@ On 2026-12-26 the bot won 51 of 96 drops (53%; `from=` 0, 4, 8 and 12). It aims 
 
 Letters turn slippery when the claw lets go. Before that, about a quarter of the letters brought to the chute caught on a fingertip or its edge. Now 5 of 80 miss, because the claw held them off to one side.
 
-`bun run test` plays the rules in random order with [tear](https://github.com/anomalyco/tear), pinned to 0.4.0. It needs Bun and takes under a minute on an M1 Pro. One test plays the normal version, the other the reduced-motion version with a long password. [test/game.ts](../test/game.ts) runs the real form, celebrations and physics without a screen. Games start with some letters already won and place the next ones in the claw, so grip and aim stay with `odds.ts`. A failure prints the shortest way to repeat it. Add `--seed 7` for different games:
+`just test` (or `bun run test`) replays two delivery regressions, then uses [Tear](https://github.com/anomalyco/tear) to generate 40 games per mode with seed 1. One test plays the normal version, the other the reduced-motion version with a long password. [test/game.ts](../test/game.ts) runs the real form, celebrations and physics without a screen. Games start with some letters already won and place the next ones in the claw, so grip and aim stay with `odds.ts`. A failure prints a replay command.
 
 ```sh
-npx tear test test/password.tear.ts --runs 40 --seed 7
+bun run test:regressions  # Replay the two seed-42 chute cases alone
+just stress 42            # Run 400 games per mode
+just stress 7 100         # Change both the seed and the game count
 ```
 
 It checks that no letter is lost, only the claw wins letters, whatever it brings counts, the first password can always be won again, and an account needs an exact match.
@@ -41,7 +43,7 @@ It checks that no letter is lost, only the claw wins letters, whatever it brings
 For a full game in the browser, run this in the console on the dev server, then call `play()` for each drop:
 
 ```js
-await import('/tools/play.js')
+await import('/tools/play.ts')
 ```
 
 Add `?seed=5` to the address to repeat a pile and its colours.

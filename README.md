@@ -22,18 +22,18 @@ Nothing you enter is sent or stored. It isn't a real account, and you shouldn't 
 
 ## Run it locally
 
-You need [Bun](https://bun.sh/) and a browser with WebGL 2.
+You need [Bun](https://bun.sh/) 1.5, Node 22.18 or newer and a browser with WebGL 2.
 
 ```sh
-bun install
+bun install --frozen-lockfile
 bun run dev
 ```
 
 Open [localhost:5197](http://127.0.0.1:5197/). `bun run build` writes a static site to `dist/`.
 
-With [just](https://github.com/casey/just), `just setup` installs the locked dependencies and `just run` starts the dev server. `just check` runs what CI runs: format check, type-aware lint, types, build and tests with a fixed seed. `just fmt` formats, `just dry-run` builds and checks the deployment without publishing, and `just stress` plays many more games from seed 42 (`just stress 7` picks another).
+With [just](https://github.com/casey/just), `just setup` installs the locked dependencies and `just run` starts the dev server. `just check` runs the CI checks: formatting, type-aware lint, types, build and seeded tests. Use `just fmt` to apply formatting, `just lint` to lint, `just build` to generate the site and `just dry-run` to check the deployment without publishing.
 
-`bun run typecheck` checks the types. `bun run test` plays randomized games with [tear](https://github.com/anomalyco/tear). It checks that no letter is ever lost, that only the claw can win one and that the form can always be completed.
+`just test` (or `bun run test`) replays two regressions and plays 40 games per motion setting with [Tear](https://github.com/anomalyco/tear). It checks that no letter is ever lost, that only the claw can win one and that the form can always be completed. `just stress 42` runs 400 games per setting. Pass another seed to explore different games.
 
 ## How it works
 
