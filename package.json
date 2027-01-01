@@ -1,6 +1,5 @@
 {
   "name": "password-claw",
-  "version": "1.0.0",
   "private": true,
   "description": "Win your password one letter at a time from an arcade claw machine.",
   "homepage": "https://password-claw.christianrotzoll.com/",
