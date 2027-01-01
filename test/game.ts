@@ -5,7 +5,7 @@ import { GlobalWindow } from 'happy-dom'
 import * as THREE from 'three'
 import { createForm } from '../src/form.ts'
 import { createShow, type Actor, type Stage } from '../src/show.ts'
-import { CHUTE, createSim, STEP, type Pile, type Sim, type Throw, type Toy } from '../src/sim.ts'
+import { CHUTE, CLAW, createSim, STEP, type Pile, type Sim, type Throw, type Toy } from '../src/sim.ts'
 
 const quiet = console.warn
 console.warn = () => {}
@@ -148,9 +148,18 @@ export class Game {
       t = sim.toys.find((t) => t.ch === ch && t.state === 'pile')!
     const x = (CHUTE.x1 - 4) / 2,
       z = (CHUTE.z0 + 3.2) / 2
-    Object.assign(sim.claw, { x, z, vx: 0, vz: 0, cable: 0, speed: 0, phase: 'lift', t: 0 })
-    sim.hub.setTranslation({ x, y: 6.35, z }, true)
-    sim.hub.setLinvel({ x: 0, y: 0, z: 0 }, true)
+    Object.assign(sim.claw, { x, z, vx: 0, vz: 0, cable: 0, speed: 0, phase: 'lift', t: 0, wins: 0 })
+    // Move the entire assembly. Leaving the fingers behind makes the joint
+    // solver fling the hub sideways and can release the letter outside the chute.
+    const place = (body: R.RigidBody, at: R.Vector) => {
+      body.setTranslation(at, true)
+      body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true)
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true)
+      body.setAngvel({ x: 0, y: 0, z: 0 }, true)
+    }
+    place(sim.hub, { x, y: CLAW.rest, z })
+    for (const { body, e } of sim.fingers)
+      place(body, { x: x + e.x * CLAW.hinge, y: CLAW.rest - CLAW.drop, z: z + e.z * CLAW.hinge })
     this.cargo = t
     this.hold()
   }
@@ -165,7 +174,11 @@ export class Game {
   }
   // A letter on its way back to the pile rolls into the chute. Rare, but it happened.
   tumble(t: Toy) {
+    // Start inside the opening. A random rotation can spawn a wide letter
+    // embedded in all four walls, blocking the next delivery.
     t.body.setTranslation({ x: (CHUTE.x1 - 4) / 2, y: 1.2, z: (CHUTE.z0 + 3.2) / 2 }, true)
+    t.body.setRotation(flat, true)
+    t.body.setAngvel({ x: 0, y: 0, z: 0 }, true)
     t.body.setLinvel({ x: 0, y: -2, z: 0 }, true)
   }
   returning() {
