@@ -19,6 +19,8 @@ To see both endings without the work, run the dev server and add `?cheat` to the
 
 ## Check it
 
+The scripts under `tools/` and `scene/build.ts` run directly with Node 22.18 or newer.
+
 ```sh
 node tools/odds.ts 4            # 24 drops by a careful bot; add from=7 for different piles
 node tools/odds.ts 4 carry=60   # the same with a weaker grip
