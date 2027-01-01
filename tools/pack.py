@@ -1,5 +1,13 @@
+# /// script
+# requires-python = ">=3.13,<3.14"
+# dependencies = ["numpy==2.6.0", "scipy==1.18.1", "pillow==13.0.0", "openexr==3.5.5"]
+#
+# [tool.uv]
+# exclude-newer = "3d"
+# no-build = true
+# ///
 # Turn the newest bakes into small web textures.
-# uv run --no-project --with numpy --with scipy --with pillow --with OpenEXR python tools/pack.py
+# uv run --locked --script tools/pack.py
 import glob, json, sys
 import numpy as np, OpenEXR
 from PIL import Image

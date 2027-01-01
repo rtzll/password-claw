@@ -1,3 +1,11 @@
+# /// script
+# requires-python = ">=3.13,<3.14"
+# dependencies = ["numpy==2.6.0", "scipy==1.18.1", "pillow==13.0.0"]
+#
+# [tool.uv]
+# exclude-newer = "3d"
+# no-build = true
+# ///
 # Tileable surface noise used by the paint, wood and glass shaders. Everything here is generated.
 import numpy as np
 from PIL import Image

@@ -50,19 +50,19 @@ Needs the `ba` CLI (Baku 0.7.5) with a Cycles GPU, plus `uv`. The bake takes abo
 
 ```sh
 mkdir -p .work public
-uv run --no-project --with fonttools --with brotli --with numpy --with scipy --with pillow python tools/glyphs.py
-uv run --no-project --with numpy --with scipy --with pillow python tools/grain.py
+uv run --locked --script tools/glyphs.py
+uv run --locked --script tools/grain.py
 node scene/build.ts
 node tools/compress.ts
-uv run --no-project --with numpy --with scipy --with pillow --with OpenEXR python tools/pack.py
+uv run --locked --script tools/pack.py
 ```
 
 For the form board alone:
 
 ```sh
-uv run --no-project --with numpy --with scipy --with pillow python tools/board.py
+uv run --locked --script tools/board.py
 node scene/build.ts board
-uv run --no-project --with pillow python tools/board_pack.py
+uv run --locked --script tools/board_pack.py
 ```
 
 After changing the machine, take a new loading still. The steps are at the top of `tools/still-server.ts`.

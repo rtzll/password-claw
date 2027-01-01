@@ -1,4 +1,12 @@
-# Board renders to web images. uv run --no-project --with pillow python tools/board_pack.py
+# /// script
+# requires-python = ">=3.13,<3.14"
+# dependencies = ["pillow==13.0.0"]
+#
+# [tool.uv]
+# exclude-newer = "3d"
+# no-build = true
+# ///
+# Board renders to web images. uv run --locked --script tools/board_pack.py
 import os
 from PIL import Image
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -1,5 +1,13 @@
+# /// script
+# requires-python = ">=3.13,<3.14"
+# dependencies = ["numpy==2.6.0", "scipy==1.18.1", "pillow==13.0.0"]
+#
+# [tool.uv]
+# exclude-newer = "3d"
+# no-build = true
+# ///
 # Paint for the two form boards: quiet enamel and worn steel, laid out in the same pixels as the page.
-# uv run --no-project --with numpy --with scipy --with pillow python tools/board.py
+# uv run --locked --script tools/board.py
 import json, os
 import numpy as np
 from PIL import Image

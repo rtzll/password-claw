@@ -1,5 +1,13 @@
+# /// script
+# requires-python = ">=3.13,<3.14"
+# dependencies = ["fonttools==4.69.1", "brotli==1.2.1", "numpy==2.6.0", "scipy==1.18.1", "pillow==13.0.0"]
+#
+# [tool.uv]
+# exclude-newer = "3d"
+# no-build = true
+# ///
 # Flatten the letter outlines and draw a distance-to-edge atlas for the paint wear.
-# uv run --no-project --with fonttools --with brotli --with numpy --with scipy --with pillow python tools/glyphs.py
+# uv run --locked --script tools/glyphs.py
 import json
 import numpy as np
 from fontTools.ttLib import TTFont
