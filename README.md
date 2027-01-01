@@ -31,6 +31,8 @@ bun run dev
 
 Open [localhost:5197](http://127.0.0.1:5197/). `bun run build` writes a static site to `dist/`.
 
+With [just](https://github.com/casey/just), `just setup` installs the locked dependencies and `just run` starts the dev server. `just check` runs what CI runs: format check, type-aware lint, types, build and tests with a fixed seed. `just fmt` formats, `just dry-run` builds and checks the deployment without publishing, and `just stress` plays many more games from seed 42 (`just stress 7` picks another).
+
 `bun run typecheck` checks the types. `bun run test` plays randomized games with [tear](https://github.com/anomalyco/tear). It checks that no letter is ever lost, that only the claw can win one and that the form can always be completed.
 
 ## How it works
